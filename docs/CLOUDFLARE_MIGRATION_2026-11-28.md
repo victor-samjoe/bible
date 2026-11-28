@@ -16,7 +16,7 @@
 
 ## Primeira peça preparada
 
-Atualização: auditoria somente leitura comparou os 31.102 versículos publicados da tradução aprovada, seus textos normalizados e IDs de livro/capítulo/versículo com o corpus local; nenhuma divergência. `scripts/audit-static-production-parity.mjs` reproduz a auditoria. A rota do leitor usa os arquivos estáticos versionados e IDs por livro gerados por `scripts/build-static-reader-ids.mjs`, com fallback ao Postgres se houver indisponibilidade ou dados inválidos. A publicação editorial exige regenerar os arquivos de acordo com uma nova auditoria: o pacote é um retrato e não acompanha alterações do banco automaticamente. A navegação e funções como pesquisa, originais e dados pessoais ainda usam Postgres. A migração não remove dados do Supabase.
+Atualização: auditoria somente leitura comparou os 31.102 versículos publicados da tradução aprovada, seus textos normalizados e IDs de livro/capítulo/versículo com o corpus local; nenhuma divergência. `scripts/audit-static-production-parity.mjs` reproduz a auditoria. A rota do leitor e a navegação usam arquivos estáticos versionados e IDs por livro gerados por `scripts/build-static-reader-ids.mjs`, com fallback ao Postgres se houver indisponibilidade ou dados inválidos. A publicação editorial exige regenerar os arquivos de acordo com uma nova auditoria: o pacote é um retrato e não acompanha alterações do banco automaticamente. Pesquisa, originais e dados pessoais ainda usam Postgres. A migração não remove dados do Supabase.
 
 `src/server/bible/static-cloudflare.ts` lê apenas o pacote público aprovado para
 distribuição, com manifesto, atribuição, versão, validação de integridade e

@@ -15,8 +15,16 @@ try {
   const readingOutput = join(temp, 'reading.mjs');
   await build({ entryPoints: ['src/server/bible/static-chapter-reading.ts'], bundle: true, platform: 'node', format: 'esm', outfile: readingOutput });
   const { createStaticChapterReading } = await import(pathToFileURL(readingOutput).href);
+  const navigationOutput = join(temp, 'navigation.mjs');
+  await build({ entryPoints: ['src/server/bible/static-navigation.ts'], bundle: true, platform: 'node', format: 'esm', outfile: navigationOutput });
+  const { readStaticNavigation } = await import(pathToFileURL(navigationOutput).href);
   const source = JSON.parse(await readFile("data/generated/blivre.json", "utf8"));
   const manifest = JSON.parse(await readFile("public/biblia-offline/manifest.json", "utf8"));
+  const navigation = await readStaticNavigation(async path => new Response(await readFile(`public${path}`)));
+  assert.equal(navigation?.books.length, 66);
+  for (const item of manifest.files) assert.equal(navigation.chapterCounts[item.slug], item.chapters);
+  const corrupted = await readStaticNavigation(async path => path.endsWith('/navigation.json') ? new Response('{}') : new Response(await readFile(`public${path}`)));
+  assert.equal(corrupted, null);
   const reader = createStaticCloudflareReader(async (path) => new Response(await readFile(`public${path}`)));
   const chapterReading = createStaticChapterReading(async path => new Response(await readFile(`public${path}`)));
   const books = new Map(source.books.map((book) => [book.id, book]));
@@ -47,5 +55,6 @@ try {
   // Apenas os arquivos conhecidos criados por este teste temporário.
   await rm(join(temp, "reader.mjs"), { force: true });
   await rm(join(temp, "reading.mjs"), { force: true });
+  await rm(join(temp, "navigation.mjs"), { force: true });
   await rmdir(temp);
 }

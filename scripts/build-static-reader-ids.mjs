@@ -15,4 +15,10 @@ for (const [slug,book] of Object.entries(bySlug)) {
   const output=JSON.stringify({version:manifest.version, translationId:corpus.books[0].translation_id, book});
   await writeFile(`${directory}/${slug}.json`,output); bytes+=Buffer.byteLength(output);
 }
+const navigation = manifest.files.map(item => {
+  const book = bySlug[item.slug];
+  if (!book || book.code !== item.book || Object.keys(book.chapters).length !== item.chapters) throw Error('Navegação divergente');
+  return { id:book.id, code:book.code, slug:item.slug, name:book.name, orderNo:book.orderNo, chapters:item.chapters };
+});
+await writeFile(`${directory}/navigation.json`,JSON.stringify({version:manifest.version,books:navigation}));
 console.log('IDs',corpus.books.length,corpus.chapters.length,corpus.verses.length,'bytes',bytes,'manifest',createHash('sha256').update(manifest.version).digest('hex'));

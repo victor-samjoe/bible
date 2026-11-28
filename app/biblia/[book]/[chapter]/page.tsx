@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getBlivreReader } from "@/src/server/bible/runtime";
-import { getStaticCloudflareChapter } from "@/src/server/bible/static-cloudflare-runtime";
+import { getStaticCloudflareChapter, getStaticCloudflareNavigation } from "@/src/server/bible/static-cloudflare-runtime";
 import {
   canonicalReference,
   chapterNeighbours,
@@ -49,6 +49,8 @@ const loadChapter = cache(async (book: string, chapter: string) => {
 // Dados do seletor não podem atrasar o texto. Esta promessa é compartilhada
 // pelos dois Suspense abaixo e roda em paralelo com o capítulo principal.
 const loadNavigation = cache(async () => {
+  const staticNavigation = await getStaticCloudflareNavigation();
+  if (staticNavigation) return staticNavigation;
   const reader = await getBlivreReader();
   const [booksResult, countsResult] = await Promise.all([reader.listBooks(), reader.listChapterCounts()]);
   if (!booksResult.ok) return null;
