@@ -1,6 +1,8 @@
 import { getDatabaseAsync } from "../db/client";
 import { createLexiconReader } from "./reader";
 import { createDrizzleLexiconRepository } from "./repository";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { withStaticBdb } from "./static-bdb";
 
 /**
  * A pré-visualização de rascunho é decidida **no servidor**, por
@@ -16,8 +18,16 @@ function previewDrafts(env: Record<string, unknown> | undefined): boolean {
 
 export async function getLexiconReader() {
   const database = await getDatabaseAsync();
+  let repository = database ? createDrizzleLexiconRepository(database) : null;
+  if (repository) {
+    try {
+      const { env } = await getCloudflareContext({ async: true });
+      const assets = (env as unknown as { ASSETS?: { fetch: (request: Request) => Promise<Response> } }).ASSETS;
+      if (assets && typeof assets.fetch === 'function') repository = withStaticBdb(repository, path => assets.fetch(new Request(`https://assets.internal${path}`)));
+    } catch { /* fora do Worker, mantém o repositório existente */ }
+  }
   return createLexiconReader(
-    database ? createDrizzleLexiconRepository(database) : null,
+    repository,
     { previewDrafts: previewDrafts(undefined) },
   );
 }
