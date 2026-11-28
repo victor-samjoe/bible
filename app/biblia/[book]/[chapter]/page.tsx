@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getBlivreReader } from "@/src/server/bible/runtime";
+import { getStaticCloudflareChapter } from "@/src/server/bible/static-cloudflare-runtime";
 import {
   canonicalReference,
   chapterNeighbours,
@@ -35,6 +36,8 @@ type RouteParams = { book: string; chapter: string };
  * componente compartilharem o mesmo resultado, em vez de consultar duas vezes.
  */
 const loadChapter = cache(async (book: string, chapter: string) => {
+  const staticChapter = await getStaticCloudflareChapter(book, chapter);
+  if (staticChapter) return staticChapter;
   const reader = await getBlivreReader();
   return reader.readChapter(book, chapter);
 });
