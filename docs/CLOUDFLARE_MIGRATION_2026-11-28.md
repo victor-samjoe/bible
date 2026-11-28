@@ -50,6 +50,12 @@ e IDs usados por outras funções, medir CPU do Worker e testar fallback e rollb
 
 ## Limites públicos, não consumo da conta
 
+## Léxico de Gênesis na Cloudflare
+
+`scripts/build-static-lexicon-shards.mjs` compara somente em leitura cada um dos 50 capítulos publicados de Gênesis, todos os seus versículos e campos das ocorrências; aceita a chave lexical adicional do corpus local apenas quando todos os campos anteriormente publicados coincidem e o hash local é válido. A comparação realizada encontrou 50/50 compatíveis, 0 divergências, 3.323.175 bytes. A tentativa anterior de auditar todos os livros em uma consulta excedeu o tempo máximo; os demais livros não foram migrados por este procedimento. Os arquivos são um retrato e devem ser novamente auditados antes de atualização.
+
+As ocorrências de Gênesis usam esses arquivos, com fallback para Postgres. As chaves adicionais permitem alcançar os verbetes BDB que já foram publicados na Cloudflare, mas não são alinhamentos aprovados entre palavras portuguesas e originais. As traduções e seu estado editorial continuam no repositório atual. Testes verificam integridade e fallback. Essa migração não altera nem apaga dados do banco.
+
 Conforme documentação consultada em 28/11/2026, D1 Free permite 5 milhões de
 linhas lidas/dia, 100 mil escritas/dia e 5 GB somados na conta; cada banco Free
 tem máximo de 500 MB. Linhas examinadas e índices contam, não apenas resultados

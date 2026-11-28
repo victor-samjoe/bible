@@ -3,6 +3,7 @@ import { createLexiconReader } from "./reader";
 import { createDrizzleLexiconRepository } from "./repository";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { withStaticBdb } from "./static-bdb";
+import { withStaticOccurrences } from "./static-occurrences";
 
 /**
  * A pré-visualização de rascunho é decidida **no servidor**, por
@@ -23,7 +24,10 @@ export async function getLexiconReader() {
     try {
       const { env } = await getCloudflareContext({ async: true });
       const assets = (env as unknown as { ASSETS?: { fetch: (request: Request) => Promise<Response> } }).ASSETS;
-      if (assets && typeof assets.fetch === 'function') repository = withStaticBdb(repository, path => assets.fetch(new Request(`https://assets.internal${path}`)));
+      if (assets && typeof assets.fetch === 'function') {
+        const readAsset = (path: string) => assets.fetch(new Request(`https://assets.internal${path}`));
+        repository = withStaticOccurrences(withStaticBdb(repository, readAsset), readAsset);
+      }
     } catch { /* fora do Worker, mantém o repositório existente */ }
   }
   return createLexiconReader(
