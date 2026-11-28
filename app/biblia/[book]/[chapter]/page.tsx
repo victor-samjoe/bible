@@ -37,7 +37,11 @@ type RouteParams = { book: string; chapter: string };
  */
 const loadChapter = cache(async (book: string, chapter: string) => {
   const staticChapter = await getStaticCloudflareChapter(book, chapter);
-  if (staticChapter) return staticChapter;
+  if (staticChapter) {
+    console.info(JSON.stringify({ event: "bible_chapter_source", source: "cloudflare_assets" }));
+    return staticChapter;
+  }
+  console.info(JSON.stringify({ event: "bible_chapter_source", source: "supabase_fallback" }));
   const reader = await getBlivreReader();
   return reader.readChapter(book, chapter);
 });
