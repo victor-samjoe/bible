@@ -203,7 +203,10 @@
 .sheet {
   width: min(640px, 100%);
   max-height: 82vh;
+  max-height: min(82svh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px));
+  box-sizing: border-box;
   overflow: auto;
+  overscroll-behavior: contain;
   background: #f8f5ee;
   color: #202522;
   border-radius: 22px 22px 0 0;
@@ -215,6 +218,14 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
+}
+.sheet > header {
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  padding: 12px 0;
+  margin-top: -12px;
+  background: #f8f5ee;
 }
 .sheet header p {
   font-size: 0.68rem;
@@ -361,6 +372,7 @@
 .sourceCredits ul { margin: 4px 0 0; padding: 0; }
 
 :global([data-reader-theme="dark"]) .sheet { background: #181a1b; color: #f1eee9; box-shadow: 0 -15px 45px rgba(0,0,0,.56); }
+:global([data-reader-theme="dark"]) .sheet > header { background: #181a1b; }
 :global([data-reader-theme="dark"]) .sheet header p,
 :global([data-reader-theme="dark"]) .local,
 :global([data-reader-theme="dark"]) .originalLanguage,
@@ -425,6 +437,7 @@
   .sheet {
     padding: 18px 16px 26px;
   }
+  .sheet > header { top: -18px; }
   .translation {
     grid-template-columns: 70px 1fr;
   }
