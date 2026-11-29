@@ -3,3 +3,13 @@
 :global([data-reader-theme="dark"]) .sheet{background:#202123;color:#f1eee9;border:1px solid #3b3c3e}
 :global([data-reader-theme="dark"]) .sheet header button{background:#303134;color:#f1eee9}
 :global([data-reader-theme="dark"]) .sheet p{color:#c9c4ba}
+.sheet{max-height:min(82svh,calc(100dvh - env(safe-area-inset-top,0px) - 12px));overflow:auto;overscroll-behavior:contain}
+.sheet>header{position:sticky;top:-22px;z-index:1;background:#f8f5ee;padding:10px 0;margin-top:-10px}
+.content h3{font:700 .75rem Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7c674e;margin:20px 0 6px}
+.content p{margin:8px 0}
+.content .intro{font-weight:600}
+.content .source{font-size:.75rem;line-height:1.5;margin-top:22px}
+.source a{color:#3e6582}
+:global([data-reader-theme="dark"]) .sheet>header{background:#202123}
+:global([data-reader-theme="dark"]) .content h3{color:#d5b077}
+:global([data-reader-theme="dark"]) .source a{color:#a5cbe7}
