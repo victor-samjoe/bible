@@ -255,7 +255,7 @@ export function OriginalPanel({ bookSlug, chapter, selectionVerses, translationN
       {result.verses.map((verse) => {
         const translated = selectionVerses.find((item) => item.number === verse.number);
         const words = tokenizeDisplayText(translated?.content ?? "");
-        const groups = alignmentFor(bookSlug, chapter, verse.number);
+        const groups = translationName.toLowerCase().includes("livre") ? alignmentFor(bookSlug, chapter, verse.number) : [];
         const lexicalVerse = lexicon?.ok ? lexicon.verses.find((item) => item.verse === verse.number) : null;
         const activeKey = (groupId: string) => `${verse.number}:${groupId}`;
         const selectWord = (key: string, positions: readonly number[]) => {
